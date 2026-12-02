@@ -135,7 +135,19 @@ export function Tabs({ children }: { children: ReactNode }) {
   const ids = tabs.map((t) => t.props.id);
   const [value, setValue] = useState(ids[0] ?? "");
   const bar = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const idKey = ids.join("|");
+
+  // Keep the active tab in view when the strip scrolls sideways (phones).
+  useEffect(() => {
+    const el = strip.current;
+    const active = el?.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+    if (!el || !active) return;
+    const left = active.offsetLeft - 24;
+    const right = active.offsetLeft + active.offsetWidth + 24 - el.clientWidth;
+    if (el.scrollLeft > left) el.scrollTo({ left: Math.max(0, left) });
+    else if (el.scrollLeft < right) el.scrollTo({ left: right });
+  }, [value]);
 
   useEffect(() => {
     const known = idKey.split("|");
@@ -164,24 +176,30 @@ export function Tabs({ children }: { children: ReactNode }) {
 
   return (
     <RTabs.Root value={value} onValueChange={change}>
-      <div ref={bar} data-art-tabbar className="gutter sticky top-[env(safe-area-inset-top,0px)] z-30 border-b border-zinc-200 bg-white/90 backdrop-blur-md">
+      <div
+        ref={bar}
+        data-art-tabbar
+        className="gutter sticky top-[env(safe-area-inset-top,0px)] z-30 border-b border-zinc-200 bg-white/90 py-3 shadow-[0_8px_18px_-14px_rgba(16,16,20,0.25)] backdrop-blur-md"
+      >
         <div className="wrap">
-          <RTabs.List aria-label="Sections" className="no-scrollbar -mx-3 flex overflow-x-auto">
-            {tabs.map((t) => (
-              <RTabs.Trigger
-                key={t.props.id}
-                value={t.props.id}
-                className="group relative flex h-12 shrink-0 cursor-pointer items-center gap-2 px-3 text-sm font-medium text-zinc-500 transition-colors outline-none hover:text-zinc-900 focus-visible:text-zinc-950 data-[state=active]:text-zinc-950 after:absolute after:inset-x-3 after:-bottom-px after:h-[2px] after:rounded-full after:bg-transparent data-[state=active]:after:bg-brand-500"
-              >
-                {t.props.label}
-                {t.props.count !== undefined ? (
-                  <span className="rounded-full bg-zinc-100 px-1.5 py-px text-[11px] font-semibold tabular-nums text-zinc-500 group-data-[state=active]:bg-brand-100 group-data-[state=active]:text-brand-800">
-                    {t.props.count}
-                  </span>
-                ) : null}
-              </RTabs.Trigger>
-            ))}
-          </RTabs.List>
+          <div ref={strip} className="no-scrollbar -my-1 overflow-x-auto py-1 max-sm:[mask-image:linear-gradient(to_right,black_82%,transparent)]">
+            <RTabs.List aria-label="Sections" className="flex w-max gap-1 rounded-2xl bg-zinc-100 p-1.5 ring-1 ring-zinc-200/80 ring-inset">
+              {tabs.map((t) => (
+                <RTabs.Trigger
+                  key={t.props.id}
+                  value={t.props.id}
+                  className="group flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-4 text-[15px] font-semibold tracking-[-0.01em] text-zinc-600 transition-all outline-none hover:bg-white/80 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-brand-500 data-[state=active]:bg-hero data-[state=active]:text-hero-ink data-[state=active]:shadow-[0_1px_2px_rgba(0,0,0,0.14),0_6px_14px_-6px_var(--hero)] max-sm:h-9 max-sm:px-3 max-sm:text-[14px]"
+                >
+                  {t.props.label}
+                  {t.props.count !== undefined ? (
+                    <span className="rounded-full bg-zinc-200/90 px-2 py-px text-[12px] font-semibold tabular-nums text-zinc-600 group-data-[state=active]:bg-hero-glass group-data-[state=active]:text-hero-ink">
+                      {t.props.count}
+                    </span>
+                  ) : null}
+                </RTabs.Trigger>
+              ))}
+            </RTabs.List>
+          </div>
         </div>
       </div>
       {tabs.map((t) => (
