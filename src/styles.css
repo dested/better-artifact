@@ -1,0 +1,82 @@
+@import "tailwindcss" source(none);
+
+/* One theme, light, everywhere (Sal's rule). The brand colour arrives as --brand and --hero on <html>. */
+@theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --color-brand: var(--brand);
+  --color-brand-50: color-mix(in oklab, var(--brand) 8%, white);
+  --color-brand-100: color-mix(in oklab, var(--brand) 15%, white);
+  --color-brand-200: color-mix(in oklab, var(--brand) 26%, white);
+  --color-brand-300: color-mix(in oklab, var(--brand) 45%, white);
+  --color-brand-400: color-mix(in oklab, var(--brand) 72%, white);
+  --color-brand-500: var(--brand);
+  --color-brand-600: color-mix(in oklab, var(--brand) 86%, black);
+  --color-brand-700: color-mix(in oklab, var(--brand) 70%, black);
+  --color-brand-800: color-mix(in oklab, var(--brand) 54%, black);
+  --color-brand-900: color-mix(in oklab, var(--brand) 38%, black);
+
+  --color-hero: var(--hero);
+  --color-hero-deep: color-mix(in oklab, var(--hero) 78%, black);
+  --color-hero-ink: var(--hero-ink);
+  --color-hero-ink-muted: var(--hero-ink-muted);
+  --color-hero-glass: var(--hero-glass);
+  --color-hero-line: var(--hero-line);
+}
+
+:root {
+  color-scheme: light;
+  --hero-ink: #ffffff;
+  --hero-ink-muted: rgb(255 255 255 / 0.78);
+  --hero-glass: rgb(255 255 255 / 0.1);
+  --hero-line: rgb(255 255 255 / 0.18);
+  --hero-grid: rgb(255 255 255 / 0.075);
+  /* the build appends the project's --brand and --hero, and dark ink for a light hero. */
+}
+
+@layer base {
+  html { background: #ffffff; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--color-zinc-950);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv11";
+    overflow-x: clip;
+  }
+  *, ::before, ::after { min-width: 0; }
+  ::selection { background: var(--color-brand-100); color: var(--color-brand-900); }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 6px; }
+  a { color: var(--color-brand-700); text-underline-offset: 3px; }
+  a:hover { color: var(--color-brand-800); }
+  code { font-family: var(--font-mono); font-size: 0.86em; }
+}
+
+@utility gutter {
+  padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+  padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+}
+@utility wrap {
+  width: 100%;
+  max-width: 1160px;
+  margin-left: auto;
+  margin-right: auto;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@media print {
+  [data-art-tabbar] { display: none !important; }
+  [data-art-panel] { display: block !important; }
+  [data-art-hero] { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
