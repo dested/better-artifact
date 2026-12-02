@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
 
-/* One theme, light, everywhere (Sal's rule). The brand colour arrives as --brand and --hero on <html>. */
+/* One theme, light, everywhere. The build appends the brand's --brand and --hero. */
 @theme inline {
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;

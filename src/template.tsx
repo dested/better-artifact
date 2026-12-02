@@ -16,16 +16,16 @@ export default function Page() {
         { value: "3", label: "Open calls" },
         { value: "92%", label: "Ready" },
       ]}
-      sources={["W:\\code\\repo\\plans\\2026-12-01-plan.md"]}
+      sources={["docs/plan.md"]}
     >
       <Tabs>
         <Tab id="decide" label="Decide" count={2}>
           <Section title="Two calls are yours">
             <Decisions>
-              <Decision owner="Sal" title="The decision, as a short line" due="Fri, Dec 5" pick="The answer I'd pick">
+              <Decision owner="Ana Ruiz" title="The decision, as a short line" due="Fri, Dec 5" pick="The answer I'd pick">
                 Why it matters, in a sentence or two.
               </Decision>
-              <Decision owner="Brett" title="The second decision" pick="Yes">
+              <Decision owner="Sam Okafor" title="The second decision" pick="Yes">
                 What it unblocks.
               </Decision>
             </Decisions>
@@ -40,8 +40,8 @@ export default function Page() {
         <Tab id="plan" label="Plan">
           <Section title="Three steps to ship">
             <Steps>
-              <Step title="First step" owners={["Sal"]} status="done">Done when this is true.</Step>
-              <Step title="Second step" owners={["Brennan", "Sarah"]} status="now">Done when this is true.</Step>
+              <Step title="First step" owners={["Ana Ruiz"]} status="done">Done when this is true.</Step>
+              <Step title="Second step" owners={["Sam Okafor", "Lee Park"]} status="now">Done when this is true.</Step>
               <Step title="Third step">Done when this is true.</Step>
             </Steps>
           </Section>

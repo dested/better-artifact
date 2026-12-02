@@ -82,7 +82,7 @@ export function Code({ children }: { children: ReactNode }) {
   return <code className="rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[0.84em] text-zinc-800 [overflow-wrap:anywhere]">{children}</code>;
 }
 
-/** A Windows path or URL Sal can click or copy: mono, breaks anywhere. */
+/** A file path or URL the reader can click or copy: mono, breaks anywhere. */
 export function Path({ children, href }: { children: string; href?: string }) {
   const link = href ?? (/^[A-Za-z]:\\/.test(children) ? `file:///${children.replace(/\\/g, "/")}` : /^https?:\/\//.test(children) ? children : undefined);
   const cls = "font-mono text-[12.5px] [overflow-wrap:anywhere]";

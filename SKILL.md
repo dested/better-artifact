@@ -36,7 +36,7 @@ import { Report, Tabs, Tab, Section, Decisions, Decision } from "better-artifact
 export default function Page() {
   return (
     <Report title="The finding, as a sentence" summary="What's true and what the reader does about it." date="March 3, 2026"
-      stats={[{ value: "Mar 3", label: "Launch" }, { value: "41%", label: "Retention" }]} sources={["W:\\code\\repo\\plans\\plan.md"]}>
+      stats={[{ value: "Mar 3", label: "Launch" }, { value: "41%", label: "Retention" }]} sources={["docs/plan.md"]}>
       <Tabs>
         <Tab id="decide" label="Decide" count={2}>…</Tab>
         <Tab id="plan" label="Plan">…</Tab>
