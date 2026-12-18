@@ -15,5 +15,5 @@
     "verbatimModuleSyntax": true,
     "paths": { "better-artifact": ["./src/kit/index.ts"] }
   },
-  "include": ["src", "examples"]
+  "include": ["src", "examples", "site"]
 }

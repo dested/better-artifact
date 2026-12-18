@@ -1,0 +1,397 @@
+/* The briefing format: a digest on warm paper. A masthead over a double ink rule, a Fraunces headline,
+   then sections that open on an ink rule, with a rail of what needs the reader. Scoped to the briefing root. */
+
+@utility bf-display {
+  font-family: "Fraunces", ui-serif, Georgia, serif;
+  font-feature-settings: normal;
+}
+
+[data-art-format="briefing"] {
+  --bf-paper: #f8f7f3;
+  font-family: "Onest", "Geist", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+  font-size: 15.5px;
+  background: var(--bf-paper);
+  color: var(--color-zinc-950);
+
+  /* The masthead's double rule: a heavy ink line over a hairline. */
+  & .bf-rule {
+    height: 6px;
+    border-top: 3px solid var(--color-zinc-950);
+    border-bottom: 1px solid var(--color-zinc-950);
+  }
+
+  & .bf-headline {
+    font-size: clamp(34px, 4.6vw, 62px);
+    line-height: 1.02;
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    max-width: 20ch;
+  }
+
+  & .bf-standfirst > p {
+    max-width: 60ch;
+    font-size: clamp(17px, 0.5vw + 15px, 19.5px);
+    line-height: 1.55;
+    color: var(--color-zinc-700);
+    text-wrap: pretty;
+  }
+  & .bf-standfirst > p + p {
+    margin-top: 0.75rem;
+  }
+  & .bf-standfirst strong {
+    font-weight: 600;
+    color: var(--color-zinc-950);
+  }
+
+  /* Layout: lead, rail, body. One column on a phone (lead, rail, body); a main column and a rail from lg. */
+  & .bf-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2.5rem;
+  }
+  & .bf-rail-boxes {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  & .bf-body-area {
+    margin-top: 0.5rem;
+  }
+  & .bf-narrow {
+    max-width: 820px;
+  }
+  @media (min-width: 64rem) {
+    & .bf-grid.bf-has-rail {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "lead rail" "body rail";
+      column-gap: clamp(3rem, 5vw, 5rem);
+      row-gap: 0;
+    }
+    & .bf-has-rail .bf-lead-area {
+      grid-area: lead;
+    }
+    & .bf-has-rail .bf-rail {
+      grid-area: rail;
+      align-self: stretch;
+      padding-top: 0.5rem;
+    }
+    & .bf-has-rail .bf-index {
+      display: none;
+    }
+    & .bf-has-rail .bf-body-area {
+      grid-area: body;
+      margin-top: 3rem;
+    }
+  }
+
+  /* The index on a desktop with a rail: a sticky list under the rail's boxes. */
+  & .bf-rail-index {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    & .bf-rail-index {
+      display: block;
+      position: sticky;
+      top: 1.5rem;
+      margin-top: 1.25rem;
+      border-top: 1.5px solid var(--color-zinc-950);
+      padding-top: 0.75rem;
+    }
+  }
+  & .bf-rail-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 -0.5rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-zinc-600);
+    text-decoration: none;
+    transition: background-color 120ms, color 120ms;
+  }
+  & .bf-rail-link:hover {
+    color: var(--color-zinc-950);
+    background: color-mix(in oklab, var(--color-zinc-900) 4%, transparent);
+  }
+  & .bf-rail-link.bf-on {
+    color: var(--color-zinc-950);
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--color-zinc-200), 0 1px 2px rgb(16 16 20 / 0.04);
+  }
+  & .bf-rail-count {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-zinc-400);
+  }
+  & .bf-mark-sm {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 7px;
+    background: var(--color-brand-50);
+    color: var(--color-brand-800);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-brand-200) 70%, transparent);
+    font-size: 10.5px;
+  }
+  & .bf-on .bf-mark-sm {
+    background: var(--color-hero);
+    color: var(--color-hero-ink);
+    box-shadow: none;
+  }
+
+  /* The index on a phone, or without a rail: a sticky strip of sections. */
+  & .bf-index {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 0 1.75rem;
+    background: color-mix(in oklab, var(--bf-paper) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-zinc-200);
+  }
+  & .bf-index a:focus-visible {
+    outline-offset: -2px;
+    border-radius: 999px;
+  }
+
+  /* Sections. */
+  & .bf-section {
+    scroll-margin-top: 4.25rem;
+  }
+  & .bf-section + .bf-section {
+    margin-top: 3rem;
+  }
+  @media (min-width: 40rem) {
+    & .bf-section + .bf-section {
+      margin-top: 3.5rem;
+    }
+  }
+  & .bf-mark {
+    font-family: "Fraunces", ui-serif, Georgia, serif;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+  }
+  & .bf-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .bf-h-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  /* Items: a time column, then a bold first line and its detail. */
+  & .bf-items > * + * {
+    margin-top: 0;
+  }
+  & .bf-items > :not(.bf-item) {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+  & .bf-item {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    column-gap: 1rem;
+    padding: 0.9rem 0;
+    scroll-margin-top: 4.25rem;
+  }
+  & .bf-item + .bf-item {
+    border-top: 1px solid color-mix(in oklab, var(--color-zinc-300) 70%, transparent);
+  }
+  & .bf-untimed .bf-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .bf-untimed .bf-time {
+    display: none;
+  }
+  & .bf-time {
+    padding-top: 2px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--color-zinc-500);
+    white-space: nowrap;
+  }
+  & .bf-item-title {
+    font-size: 16px;
+    line-height: 1.42;
+    font-weight: 600;
+    letter-spacing: -0.008em;
+    color: var(--color-zinc-950);
+    text-wrap: pretty;
+  }
+  & .bf-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 0.5rem;
+    border-radius: 999px;
+    vertical-align: 2px;
+  }
+  & .bf-dot-ring {
+    box-shadow: inset 0 0 0 2px var(--color-brand-500);
+  }
+  & .bf-tag {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0 0.45rem;
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--color-zinc-900) 6%, transparent);
+    font-size: 12px;
+    line-height: 1.6;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-zinc-600);
+    vertical-align: 1px;
+    white-space: nowrap;
+  }
+  & .bf-title-link {
+    color: var(--color-zinc-950);
+    text-decoration: none;
+  }
+  & .bf-title-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-zinc-400);
+  }
+  & .bf-detail {
+    margin-top: 0.25rem;
+    max-width: 66ch;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-zinc-600);
+    text-wrap: pretty;
+  }
+  & .bf-detail > * + * {
+    margin-top: 0.4rem;
+  }
+  & .bf-detail strong {
+    font-weight: 600;
+    color: var(--color-zinc-900);
+  }
+  & .bf-detail code {
+    border-radius: 5px;
+    background: color-mix(in oklab, var(--color-zinc-900) 6%, transparent);
+    padding: 0.05em 0.35em;
+    font-size: 0.86em;
+    overflow-wrap: anywhere;
+  }
+  & .bf-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+    margin-left: 0.6rem;
+    vertical-align: 1px;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  & .bf-links-alone {
+    margin-left: 0;
+  }
+  & .bf-links a {
+    color: var(--color-brand-700);
+    text-decoration: none;
+  }
+  & .bf-links a:hover {
+    text-decoration: underline;
+  }
+
+  /* Asks in the rail. */
+  & .bf-ask + .bf-ask {
+    border-top-width: 1px;
+    border-top-style: solid;
+  }
+  & .bf-ask-when {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    column-gap: 0.85rem;
+  }
+  & .bf-ask-date {
+    padding-top: 1px;
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* A phone: the time leads the title's first line instead of holding a column. */
+  @media (max-width: 39.99rem) {
+    & .bf-item {
+      display: block;
+    }
+    & .bf-item::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+    & .bf-time:not(:empty) {
+      float: left;
+      margin-right: 0.6rem;
+      padding-top: 1.5px;
+      line-height: 1.42rem;
+      font-size: 13px;
+    }
+    & .bf-section > header .bf-count {
+      display: none;
+    }
+  }
+}
+
+@media print {
+  [data-art-format="briefing"] {
+    background: #fff;
+    & .bf-index {
+      display: none !important;
+    }
+    & .gutter {
+      padding-left: 0;
+      padding-right: 0;
+    }
+    & .bf-grid,
+    & .bf-grid.bf-has-rail {
+      display: block;
+      max-width: none;
+      padding-top: 1.5rem;
+      padding-bottom: 1rem;
+    }
+    & .bf-rail {
+      margin-top: 1.75rem;
+    }
+    & .bf-has-rail .bf-body-area {
+      margin-top: 2rem;
+    }
+    & .bf-headline {
+      font-size: 36px;
+    }
+    & .bf-asks {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+    }
+    & :is(h2, header) {
+      break-after: avoid;
+    }
+    & :is(.bf-item, .bf-ask) {
+      break-inside: avoid;
+    }
+    & .bf-section + .bf-section {
+      margin-top: 1.75rem;
+    }
+    & .bf-links a[href^="http"]::after {
+      content: " (" attr(href) ")";
+      color: var(--color-zinc-500);
+      overflow-wrap: anywhere;
+    }
+  }
+}

@@ -1,4 +1,15 @@
 @import "tailwindcss" source(none);
+@import "./kit/formats/deck/format.css";
+@import "./kit/formats/dashboard/format.css";
+@import "./kit/formats/doc/format.css";
+@import "./kit/formats/explorer/format.css";
+@import "./kit/formats/board/format.css";
+@import "./kit/formats/timeline/format.css";
+@import "./kit/formats/compare/format.css";
+@import "./kit/formats/briefing/format.css";
+@import "./kit/formats/runbook/format.css";
+@import "./kit/formats/diagram/format.css";
+@import "./kit/formats/pitch/format.css";
 
 /* One theme, light, everywhere. The build appends the brand's --brand and --hero. */
 @theme inline {

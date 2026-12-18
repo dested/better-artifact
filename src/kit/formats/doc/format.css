@@ -1,0 +1,219 @@
+/* The doc format: one readable column, typography as the design. Everything is scoped to the doc root,
+   and prose styles apply only to elements written straight inside a section, so kit blocks keep their look. */
+
+@utility doc-serif {
+  font-family: "Newsreader", ui-serif, Georgia, serif;
+}
+@utility doc-mono {
+  font-family: "JetBrains Mono", "Geist Mono", ui-monospace, monospace;
+  font-variant-ligatures: none;
+}
+
+[data-art-format="doc"] {
+  font-family: "Instrument Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+  font-size: 16px;
+  color: var(--color-zinc-950);
+
+  & .doc-section,
+  & .doc-sub {
+    scroll-margin-top: 4.75rem;
+  }
+  @media (min-width: 64rem) {
+    & .doc-section,
+    & .doc-sub {
+      scroll-margin-top: 2.25rem;
+    }
+  }
+
+  /* Rhythm between sections: a hairline across the column, generous space either side. */
+  & .doc-section + .doc-section {
+    margin-top: 3.5rem;
+    padding-top: 2.75rem;
+    border-top: 1px solid var(--color-zinc-200);
+  }
+  @media (min-width: 40rem) {
+    & .doc-section + .doc-section {
+      margin-top: 4.5rem;
+      padding-top: 3.75rem;
+    }
+  }
+  & .doc-section > h2 + .doc-body {
+    margin-top: 1.5rem;
+  }
+  & .doc-sub > h3 + .doc-body {
+    margin-top: 1rem;
+  }
+
+  /* Flow inside a section or subsection body (direct children only). */
+  & :is(.doc-body, .doc-step-body) > * + * {
+    margin-top: 1.25rem;
+  }
+  & .doc-body > :is(p, ul, ol):not([class]) + :is(p, ul, ol):not([class]) {
+    margin-top: 1.05rem;
+  }
+  /* Anything with a class is a block (kit or doc); prose is written bare. */
+  & .doc-body > * + [class],
+  & .doc-body > [class] + * {
+    margin-top: 1.75rem;
+  }
+  & .doc-body > * + .doc-sub {
+    margin-top: 3.25rem;
+  }
+  & .doc-step-body > * + * {
+    margin-top: 0.75rem;
+  }
+
+  /* Prose. */
+  & :is(.doc-body, .doc-step-body, .doc-lead) > :is(p, ul, ol, blockquote):not([class]) {
+    max-width: 68ch;
+    text-wrap: pretty;
+  }
+  & .doc-body > :is(p, ul, ol):not([class]) {
+    font-size: clamp(16px, 0.6vw + 13.8px, 16.5px);
+    line-height: 1.72;
+    color: var(--color-zinc-700);
+  }
+  & .doc-step-body > :is(p, ul, ol):not([class]) {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--color-zinc-600);
+  }
+  & .doc-lead > p + p {
+    margin-top: 0.9rem;
+  }
+  & :is(.doc-body, .doc-step-body) > ul:not([class]) {
+    list-style: none;
+    padding: 0;
+    & > li {
+      position: relative;
+      padding-left: 1.35rem;
+    }
+    & > li::before {
+      content: "";
+      position: absolute;
+      left: 0.15rem;
+      top: 0.83em;
+      width: 0.5rem;
+      height: 1.5px;
+      border-radius: 1px;
+      background: var(--color-brand-400);
+    }
+  }
+  & :is(.doc-body, .doc-step-body) > ol:not([class]) {
+    list-style: decimal;
+    padding-left: 1.5rem;
+    & > li {
+      padding-left: 0.35rem;
+    }
+    & > li::marker {
+      color: var(--color-zinc-400);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  & :is(.doc-body, .doc-step-body) > :is(ul, ol):not([class]) > li + li {
+    margin-top: 0.5rem;
+  }
+  & .doc-body li > :is(ul, ol) {
+    margin-top: 0.4rem;
+    padding-left: 1.25rem;
+    list-style: circle;
+  }
+  & .doc-body > h4:not([class]) {
+    margin-top: 2.25rem;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--color-zinc-950);
+  }
+  & .doc-body > h4:not([class]) + * {
+    margin-top: 0.6rem;
+  }
+  & .doc-body > blockquote:not([class]) {
+    border-left: 2px solid var(--color-brand-400);
+    padding: 0.15rem 0 0.15rem 1.25rem;
+    font-family: "Newsreader", ui-serif, Georgia, serif;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--color-zinc-800);
+  }
+  & .doc-body > hr {
+    border: 0;
+    border-top: 1px solid var(--color-zinc-200);
+    margin: 2.5rem 0;
+  }
+  & :is(.doc-body, .doc-step-body, .doc-lead, .doc-defs, .doc-table) :is(strong, b) {
+    font-weight: 600;
+    color: var(--color-zinc-950);
+  }
+  & :is(.doc-body, .doc-step-body, .doc-lead, .doc-defs, .doc-table) :is(p, li, dd, td) > code {
+    border-radius: 5px;
+    background: var(--color-zinc-100);
+    padding: 0.08em 0.36em;
+    font-family: "JetBrains Mono", "Geist Mono", ui-monospace, monospace;
+    font-size: 0.84em;
+    color: var(--color-zinc-800);
+    overflow-wrap: anywhere;
+  }
+  & :is(.doc-body, .doc-step-body, .doc-lead) > :is(p, ul, ol) a {
+    color: var(--color-brand-700);
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand-300);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  & :is(.doc-body, .doc-step-body, .doc-lead) > :is(p, ul, ol) a:hover {
+    text-decoration-color: currentColor;
+  }
+  & .doc-toc a,
+  & aside a {
+    text-decoration: none;
+  }
+
+  & .doc-figure svg {
+    display: block;
+    max-width: none;
+  }
+}
+
+@media print {
+  [data-art-format="doc"] {
+    & [data-doc-chrome],
+    & .doc-copy,
+    & .doc-anchor {
+      display: none !important;
+    }
+    & > .gutter {
+      padding-left: 0;
+      padding-right: 0;
+    }
+    & .gutter > div {
+      display: block;
+      max-width: none;
+    }
+    & header {
+      padding-top: 0;
+    }
+    & .doc-section + .doc-section {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+    }
+    & :is(h2, h3, h4) {
+      break-after: avoid;
+    }
+    & :is(.doc-code, .doc-figure, .doc-defs > div, tr, .doc-procedure > li) {
+      break-inside: avoid;
+    }
+    & pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    & main a[href^="http"]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.85em;
+      color: var(--color-zinc-500);
+      overflow-wrap: anywhere;
+    }
+  }
+}

@@ -1,0 +1,72 @@
+/* The explorer format. Scoped to its root; the app shell, list and detail are Tailwind in explorer.tsx. */
+
+[data-art-format="explorer"] {
+  font-family: "Inter", var(--font-sans);
+  font-feature-settings: "cv11", "ss03";
+  font-size: 14.5px;
+}
+[data-art-format="explorer"] .ex-display {
+  font-family: "Inter Tight", "Inter", var(--font-sans);
+  font-feature-settings: "cv11", "ss03";
+}
+
+/* Without JS every view reads in order and the controls that need JS are gone. Once hydrated, one view shows. */
+[data-art-format="explorer"]:not([data-ready]) [data-ex-js] { display: none !important; }
+[data-art-format="explorer"][data-ready] [data-ex-view]:not([data-active]) { display: none; }
+[data-art-format="explorer"][data-ready] [data-ex-view] { border-bottom: 0; }
+
+/* Body copy written straight into an item (plain <p>, <ul>) gets a reading rhythm; blocks keep their own. */
+[data-art-format="explorer"] .ex-body {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-zinc-700);
+}
+[data-art-format="explorer"] .ex-body > * + * { margin-top: 1.5rem; }
+[data-art-format="explorer"] .ex-body > p + p,
+[data-art-format="explorer"] .ex-body > p + blockquote,
+[data-art-format="explorer"] .ex-body > blockquote + p { margin-top: 0.75rem; }
+[data-art-format="explorer"] .ex-body > ul:not([class]),
+[data-art-format="explorer"] .ex-body > ol:not([class]) { padding-left: 1.25rem; }
+[data-art-format="explorer"] .ex-body > ul:not([class]) { list-style: disc; }
+[data-art-format="explorer"] .ex-body > ol:not([class]) { list-style: decimal; }
+[data-art-format="explorer"] .ex-body > ul:not([class]) > li + li,
+[data-art-format="explorer"] .ex-body > ol:not([class]) > li + li { margin-top: 0.35rem; }
+[data-art-format="explorer"] .ex-body > blockquote {
+  border-left: 3px solid var(--color-zinc-200);
+  padding: 0.15rem 0 0.15rem 1rem;
+  color: var(--color-zinc-800);
+}
+[data-art-format="explorer"] .ex-body strong { font-weight: 600; color: var(--color-zinc-950); }
+[data-art-format="explorer"] .ex-body section { margin-bottom: 0; }
+[data-art-format="explorer"] .ex-body section + section { margin-top: 2.5rem; }
+[data-art-format="explorer"] .ex-body h2 { font-size: 17px; }
+
+/* Phone: the list is the page; a picked view opens over it, full-screen, and the list keeps its scroll. */
+@media (max-width: 767.98px) {
+  [data-art-format="explorer"][data-ready] [data-ex-detail]:not([data-open]) { display: none; }
+  [data-art-format="explorer"][data-ready] [data-ex-detail][data-open] {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    animation: ex-in 180ms ease-out;
+  }
+}
+@keyframes ex-in {
+  from { transform: translateX(24px); opacity: 0.6; }
+  to { transform: none; opacity: 1; }
+}
+
+@media print {
+  [data-art-format="explorer"] { height: auto !important; overflow: visible !important; display: block !important; }
+  [data-art-format="explorer"] [data-ex-list],
+  [data-art-format="explorer"] .ex-strip,
+  [data-art-format="explorer"] [data-ex-js] { display: none !important; }
+  [data-art-format="explorer"] [data-ex-detail] { display: block !important; position: static !important; overflow: visible !important; }
+  [data-art-format="explorer"] [data-ex-view] { display: block !important; break-inside: auto; border-bottom: 1px solid var(--color-zinc-200) !important; }
+  [data-art-format="explorer"] .ex-bar { position: static; backdrop-filter: none; }
+  [data-art-format="explorer"] [data-ex-header] button { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

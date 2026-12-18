@@ -6,8 +6,10 @@ import { createElement, type ComponentType } from "react";
 import { renderToString } from "react-dom/server";
 import { KIT_ROOT, resolveBrand, type Brand } from "./brand";
 import { ArtRoot } from "./kit/brand-context";
+import { FORMATS, formatOfMarkup, type FormatId } from "./formats";
+import type { FontFile } from "./kit/formats/font";
 
-export type BuildResult = { out: string; bytes: number; title: string; brand: string; brandFrom: string | null; warnings: string[] };
+export type BuildResult = { out: string; bytes: number; title: string; format: FormatId | null; brand: string; brandFrom: string | null; warnings: string[] };
 
 const winPath = (p: string): string =>
   p.replace(/^\/w\//, "W:/").replace(/^\/mnt\/([a-z])\//, (_m, d: string) => `${d.toUpperCase()}:/`).replace(/\//g, "\\");
@@ -25,9 +27,14 @@ function decode(s: string): string {
     .replace(/&amp;/g, "&");
 }
 
-function font(family: string, file: string): string {
-  const b64 = readFileSync(join(KIT_ROOT, "node_modules", "geist", "dist", "fonts", file)).toString("base64");
-  return `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,${b64}) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}`;
+const BASE_FONTS: FontFile[] = [
+  { family: "Geist", file: "geist/dist/fonts/geist-sans/Geist-Variable.woff2", weight: "100 900" },
+  { family: "Geist Mono", file: "geist/dist/fonts/geist-mono/GeistMono-Variable.woff2", weight: "100 900" },
+];
+
+function fontFace(f: FontFile): string {
+  const b64 = readFileSync(join(KIT_ROOT, "node_modules", f.file)).toString("base64");
+  return `@font-face{font-family:"${f.family}";src:url(data:font/woff2;base64,${b64}) format("woff2");font-weight:${f.weight ?? "100 900"};font-style:${f.style ?? "normal"};font-display:swap}`;
 }
 
 function heroVars(brand: Brand): string {
@@ -35,7 +42,19 @@ function heroVars(brand: Brand): string {
   return `:root{--brand:${brand.color};--hero:${brand.hero};--hero-ink:${dark ? "#0a0a0b" : "#ffffff"};--hero-ink-muted:${dark ? "rgb(10 10 11/.72)" : "rgb(255 255 255/.8)"};--hero-glass:${dark ? "rgb(255 255 255/.4)" : "rgb(255 255 255/.1)"};--hero-line:${dark ? "rgb(10 10 11/.12)" : "rgb(255 255 255/.18)"};--hero-grid:${dark ? "rgb(10 10 11/.06)" : "rgb(255 255 255/.075)"}}`;
 }
 
-export async function build(opts: { page: string; project: string | null; out: string }): Promise<BuildResult> {
+export type BuildOptions = {
+  page: string;
+  project: string | null;
+  out: string;
+  /** "all" inlines every format's fonts (the picker shows them all); default: the page's format's. */
+  fonts?: "page" | "all";
+  /** Typecheck the page (warnings only). Default true. */
+  typecheck?: boolean;
+  /** Extra tags for <head>: Open Graph and the like, for a page that is hosted. */
+  head?: string;
+};
+
+export async function build(opts: BuildOptions): Promise<BuildResult> {
   const warnings: string[] = [];
   const { brand, found } = resolveBrand(opts.project, opts.page);
   const source = readFileSync(opts.page, "utf8");
@@ -51,9 +70,14 @@ export async function build(opts: { page: string; project: string | null; out: s
   // 1. Server render.
   const mod: unknown = await import(pageCopy);
   const Page = (mod as { default?: unknown }).default;
-  if (typeof Page !== "function") throw new Error(`${opts.page} must default-export a component that returns a <Report>`);
+  if (typeof Page !== "function") throw new Error(`${opts.page} must default-export a component that returns a format root (better-artifact formats lists them)`);
   const markup = renderToString(createElement(ArtRoot, { brand, children: createElement(Page as ComponentType) }));
   const title = decode(markup.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "") || "Report";
+  const format = formatOfMarkup(markup);
+  const all = opts.fonts === "all";
+  if (!format && !all) warnings.push("the page's root is not a format (better-artifact formats lists them); only the base fonts are inlined");
+  const extra = all ? Object.values(FORMATS).flatMap((f) => f.fonts) : format ? FORMATS[format].fonts : [];
+  const fonts = [...BASE_FONTS, ...extra.filter((f, i) => extra.findIndex((g) => g.file === f.file) === i)];
 
   // 2. Client bundle that hydrates the same tree.
   const entry = join(work, "entry.tsx");
@@ -84,17 +108,21 @@ if (el && root) {
   // 3. Tailwind, scanning only the kit and this page.
   const cssIn = join(work, "in.css");
   const cssOut = join(work, "out.css");
-  writeFileSync(cssIn, `@import "${join(KIT_ROOT, "src", "styles.css")}";\n@source "${join(KIT_ROOT, "src", "kit")}";\n@source "${pageCopy}";\n`);
+  // Only the shared kit and this page's format: another format's classes would ride along in every page.
+  const kitSources = all || !format ? [join(KIT_ROOT, "src", "kit")] : [join(KIT_ROOT, "src", "kit", "*.tsx"), join(KIT_ROOT, "src", "kit", "formats", format)];
+  writeFileSync(cssIn, `@import "${join(KIT_ROOT, "src", "styles.css")}";\n${kitSources.map((p) => `@source "${p}";\n`).join("")}@source "${pageCopy}";\n`);
   const tw = Bun.spawnSync([join(KIT_ROOT, "node_modules", ".bin", "tailwindcss"), "-i", cssIn, "-o", cssOut, "--minify"], { cwd: KIT_ROOT, stderr: "pipe" });
   if (tw.exitCode !== 0 || !existsSync(cssOut)) throw new Error(`tailwind failed:\n${tw.stderr.toString()}`);
   const css = readFileSync(cssOut, "utf8");
 
   // 4. Typecheck the page against the kit; problems are warnings, the page still builds.
-  writeFileSync(join(work, "tsconfig.json"), JSON.stringify({ extends: join(KIT_ROOT, "tsconfig.json"), include: ["page.tsx"] }));
-  const tsc = Bun.spawnSync([join(KIT_ROOT, "node_modules", ".bin", "tsc"), "-p", join(work, "tsconfig.json")], { cwd: work, stdout: "pipe" });
-  if (tsc.exitCode !== 0) {
-    const lines = tsc.stdout.toString().split("\n").filter((l) => l.includes("error TS")).slice(0, 8);
-    for (const l of lines) warnings.push(`type: ${l.replace(pageCopy, winPath(opts.page)).replace(/^page\.tsx/, winPath(opts.page))}`);
+  if (opts.typecheck !== false) {
+    writeFileSync(join(work, "tsconfig.json"), JSON.stringify({ extends: join(KIT_ROOT, "tsconfig.json"), include: ["page.tsx"] }));
+    const tsc = Bun.spawnSync([join(KIT_ROOT, "node_modules", ".bin", "tsc"), "-p", join(work, "tsconfig.json")], { cwd: work, stdout: "pipe" });
+    if (tsc.exitCode !== 0) {
+      const lines = tsc.stdout.toString().split("\n").filter((l) => l.includes("error TS")).slice(0, 8);
+      for (const l of lines) warnings.push(`type: ${l.replace(pageCopy, winPath(opts.page)).replace(/^page\.tsx/, winPath(opts.page))}`);
+    }
   }
 
   // 5. One file.
@@ -107,8 +135,10 @@ if (el && root) {
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="generator" content="better-artifact">
 <meta name="better-artifact:source" content="${esc(winPath(opts.page))}">
+${format ? `<meta name="better-artifact:format" content="${format}">` : ""}
 <title>${esc(title)}</title>
-<style>${font("Geist", "geist-sans/Geist-Variable.woff2")}${font("Geist Mono", "geist-mono/GeistMono-Variable.woff2")}${css}${heroVars(brand)}</style>
+${brand.logo ? `<link rel="icon" href="${esc(brand.logo)}">` : ""}${opts.head ?? ""}
+<style>${fonts.map(fontFace).join("")}${css}${heroVars(brand)}</style>
 </head>
 <body>
 <div id="root">${markup}</div>
@@ -119,5 +149,5 @@ if (el && root) {
 `;
   writeFileSync(opts.out, html);
   rmSync(work, { recursive: true, force: true });
-  return { out: winPath(opts.out), bytes: statSync(opts.out).size, title, brand: brand.slug, brandFrom: found, warnings };
+  return { out: winPath(opts.out), bytes: statSync(opts.out).size, title, format, brand: brand.slug, brandFrom: found, warnings };
 }

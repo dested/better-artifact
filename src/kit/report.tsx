@@ -41,7 +41,7 @@ export function Report({ title, summary, date, stats, sources, children }: Repor
   const hasTabs = Children.toArray(children).some((c) => isValidElement(c) && c.type === Tabs);
   const statCols = stats?.length === 3 ? "grid-cols-3" : "grid-cols-2";
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div data-art-format="report" className="flex min-h-screen flex-col bg-white">
       <header
         data-art-hero
         className="gutter relative overflow-hidden bg-hero text-hero-ink"

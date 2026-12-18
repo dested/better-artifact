@@ -1,6 +1,6 @@
 // A better-artifact page. Build: better-artifact build <this file>   (better-artifact --help)
 // The brand (colour, logo, name) comes from the repo this file sits in. One file: keep data inline.
-// Every block is exported from the skill's src/kit/index.ts; examples/launch.tsx shows them all.
+// Every block is exported from the skill's src/kit/index.ts; examples/report.tsx shows them all.
 import { Rocket } from "lucide-react";
 import { Callout, DataTable, Decision, Decisions, Point, Points, Report, Section, Step, Steps, Tab, Tabs } from "better-artifact";
 

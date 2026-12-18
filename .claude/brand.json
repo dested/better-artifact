@@ -1,0 +1,10 @@
+{
+  "slug": "better-artifact",
+  "name": "better-artifact",
+  "color": "#5b4cf0",
+  "logo": "brand-logo.svg",
+  "source": {
+    "color": "chosen for the project's site, 2026-12-17",
+    "logo": "site/logo.svg"
+  }
+}

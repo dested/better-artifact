@@ -1,0 +1,122 @@
+/* The diagram format. Scoped to its root; the header, canvas and panel are Tailwind in diagram.tsx. */
+
+[data-art-format="diagram"] {
+  font-family: "Onest", var(--font-sans);
+  font-feature-settings: normal;
+  font-size: 15px;
+}
+[data-art-format="diagram"] .dg-display { font-family: "Onest", var(--font-sans); }
+
+/* The canvas: a faint brand-tinted paper with a dot grid that moves with the view. */
+[data-art-format="diagram"] .dg-viewport {
+  background-color: color-mix(in oklab, var(--brand) 3%, #f6f6f7);
+  background-image: radial-gradient(circle at 1px 1px, rgb(24 24 27 / 0.14) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  border-bottom: 1px solid var(--color-zinc-200);
+}
+[data-art-format="diagram"] .dg-group {
+  background: rgb(255 255 255 / 0.62);
+  border: 1.5px dashed color-mix(in oklab, var(--brand) 22%, var(--color-zinc-300));
+}
+[data-art-format="diagram"] .dg-flow { animation: dg-flow 0.9s linear infinite; }
+@keyframes dg-flow { to { stroke-dashoffset: -14; } }
+
+/* Without JS: the drawing scrolls at full size, every view reads in order, the JS controls are gone. */
+[data-art-format="diagram"]:not([data-ready]) [data-dg-js] { display: none !important; }
+[data-art-format="diagram"]:not([data-ready]) .dg-viewport { overflow: auto; max-height: 80vh; }
+
+/* With JS: the world is transformed inside a clipped viewport. */
+[data-art-format="diagram"][data-ready] .dg-viewport {
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+[data-art-format="diagram"][data-ready] .dg-viewport[data-dragging] { cursor: grabbing; }
+[data-art-format="diagram"][data-ready] .dg-viewport[data-dragging] .dg-node { cursor: grabbing; }
+[data-art-format="diagram"][data-ready] [data-dg-world] { position: absolute; top: 0; left: 0; will-change: transform; }
+
+/* Phone and narrow windows: the drawing fits the width; one finger scrolls the page sideways pans it. */
+@media (max-width: 1023.98px) {
+  [data-art-format="diagram"][data-ready] .dg-viewport {
+    width: 100%;
+    aspect-ratio: var(--dg-ar);
+    min-height: 300px;
+    max-height: 66svh;
+    touch-action: pan-y;
+  }
+  [data-art-format="diagram"] .dg-article[data-active] { box-shadow: 0 0 0 2px var(--color-brand-400); }
+}
+
+/* Desktop: one screen. The canvas fills it beside the panel; the panel shows the overview or one box. */
+@media (min-width: 1024px) {
+  [data-art-format="diagram"][data-ready] { height: 100dvh; min-height: 0; overflow: hidden; }
+  [data-art-format="diagram"][data-ready] [data-dg-canvas] { display: flex; flex-direction: column; }
+  [data-art-format="diagram"][data-ready] .dg-viewport { flex: 1; min-height: 0; touch-action: none; border-bottom: 0; }
+  [data-art-format="diagram"][data-ready] [data-dg-view]:not([data-active]) { display: none; }
+  [data-art-format="diagram"][data-ready][data-mode="node"] [data-dg-overview] { display: none; }
+  [data-art-format="diagram"][data-ready] [data-dg-view][data-active] { animation: dg-in 200ms ease-out; }
+  [data-art-format="diagram"]:not([data-ready]) .dg-article { border-top: 1px solid var(--color-zinc-200); }
+  /* Blocks in the panel read as one column, whatever the window's width. */
+  [data-art-format="diagram"] .dg-body .grid,
+  [data-art-format="diagram"] .dg-notes .grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@keyframes dg-in {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Body copy written straight into a box or the notes (plain <p>, <ul>) gets a reading rhythm. */
+[data-art-format="diagram"] .dg-body,
+[data-art-format="diagram"] .dg-notes { font-size: 14.5px; line-height: 1.62; color: var(--color-zinc-700); }
+[data-art-format="diagram"] .dg-body > * + * { margin-top: 1.25rem; }
+[data-art-format="diagram"] .dg-body > p + p { margin-top: 0.7rem; }
+[data-art-format="diagram"] .dg-body > ul:not([class]),
+[data-art-format="diagram"] .dg-body > ol:not([class]) { padding-left: 1.2rem; }
+[data-art-format="diagram"] .dg-body > ul:not([class]) { list-style: disc; }
+[data-art-format="diagram"] .dg-body > ol:not([class]) { list-style: decimal; }
+[data-art-format="diagram"] .dg-body li + li { margin-top: 0.3rem; }
+[data-art-format="diagram"] .dg-body strong,
+[data-art-format="diagram"] .dg-notes strong { font-weight: 600; color: var(--color-zinc-950); }
+[data-art-format="diagram"] .dg-body section,
+[data-art-format="diagram"] .dg-notes section { margin-bottom: 2.25rem; }
+[data-art-format="diagram"] .dg-body section:last-child,
+[data-art-format="diagram"] .dg-notes section:last-child { margin-bottom: 0; }
+[data-art-format="diagram"] .dg-body h2,
+[data-art-format="diagram"] .dg-notes h2 { font-size: 16.5px; letter-spacing: -0.015em; }
+[data-art-format="diagram"] .dg-notes > * + * { margin-top: 1.25rem; }
+[data-art-format="diagram"] .dg-body pre { overflow-x: auto; }
+
+@media print {
+  [data-art-format="diagram"] { height: auto !important; overflow: visible !important; display: block !important; }
+  [data-art-format="diagram"] [data-dg-js],
+  [data-art-format="diagram"] [data-dg-peek] { display: none !important; }
+  [data-art-format="diagram"] [data-dg-stage] { display: block !important; }
+  [data-art-format="diagram"] .dg-viewport {
+    position: relative;
+    overflow: hidden !important;
+    aspect-ratio: auto !important;
+    max-height: none !important;
+    height: calc(var(--dg-h) * var(--dg-pk)) !important;
+    background-image: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    break-inside: avoid;
+  }
+  [data-art-format="diagram"] [data-dg-world] {
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    transform: scale(var(--dg-pk)) !important;
+    transition: none !important;
+  }
+  [data-art-format="diagram"] .dg-node,
+  [data-art-format="diagram"] .dg-group,
+  [data-art-format="diagram"] .dg-edge,
+  [data-art-format="diagram"] .dg-label { opacity: 1 !important; filter: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  [data-art-format="diagram"] .dg-flow { display: none; }
+  [data-art-format="diagram"] .dg-panel { width: auto !important; overflow: visible !important; border: 0 !important; }
+  [data-art-format="diagram"] [data-dg-view],
+  [data-art-format="diagram"] [data-dg-overview] { display: block !important; }
+  [data-art-format="diagram"] .dg-article { break-inside: avoid; box-shadow: none !important; border-top: 1px solid var(--color-zinc-200); border-radius: 0; }
+}

@@ -1,0 +1,28 @@
+/* The dashboard format: a cool canvas of white tiles under a slim top bar. Imported by src/styles.css. */
+@theme {
+  --font-dash: "Space Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-dash-mono: "JetBrains Mono", "Geist Mono", ui-monospace, monospace;
+}
+
+[data-art-format="dashboard"] {
+  --dash-canvas: color-mix(in oklab, var(--brand) 3%, #f1f2f4);
+  --dash-line: rgb(16 18 24 / 0.08);
+  --dash-good: #0aac23;
+  --dash-warn: #fbb315;
+  --dash-risk: #dc3c3d;
+  font-family: var(--font-dash);
+  font-feature-settings: normal;
+  background: var(--dash-canvas);
+  color: var(--color-zinc-950);
+}
+[data-art-format="dashboard"] .dash-num { font-variant-numeric: tabular-nums; }
+[data-art-format="dashboard"] [data-dash-tile] { scroll-margin-top: 76px; }
+[data-art-format="dashboard"] [data-dash-section] { scroll-margin-top: 64px; }
+
+@media print {
+  [data-art-format="dashboard"] { background: #fff; }
+  [data-art-format="dashboard"] [data-dash-bar] { position: static !important; box-shadow: none !important; }
+  [data-art-format="dashboard"] [data-dash-tile] { break-inside: avoid; box-shadow: none; border: 1px solid rgb(16 18 24 / 0.14); }
+  [data-art-format="dashboard"] [data-dash-print-color] { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  [data-art-format="dashboard"] [data-dash-jump] { display: none !important; }
+}

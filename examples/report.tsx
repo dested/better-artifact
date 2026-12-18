@@ -1,4 +1,4 @@
-// Every block, on sample data for a made-up company. Build: bun src/cli.ts build examples/launch.tsx --project demo
+// Every block, on sample data for a made-up company. Build: bun src/cli.ts build examples/report.tsx --project demo
 import { Bell, Globe, Lock, Zap } from "lucide-react";
 import {
   BarList, Callout, Checklist, DataTable, Decision, Decisions, Details, Grid, Message, People, Person, PhoneFrame,
